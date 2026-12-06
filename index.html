@@ -6,7 +6,6 @@
     <title>RPG dos Desbravadores - Físico e Espiritual</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript" defer></script>
 
     <style>
         *, *::before, *::after {
@@ -58,7 +57,6 @@
         .fa-file-invoice::before { content: "📑 "; }
         .fa-print::before { content: "🖨️ "; }
         .fa-user-shield::before { content: "🛡️ "; }
-        .fa-qrcode::before { content: "📷 "; }
         .fa-camera::before { content: "📸 "; }
         .fa-file-pdf::before { content: "📕 "; }
         .fa-cake-candles::before { content: "🎂"; }
@@ -473,6 +471,7 @@
 
         .btn:hover { filter: brightness(1.06); }
         .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
         .btn-tab {
             flex: 1;
@@ -1509,24 +1508,19 @@
 <div id="activationModal" class="modal-backdrop hidden" style="background-color: #020617;">
     <div class="modal-box" style="max-width: 400px; text-align: center; border-color: #f59e0b; background-color: #0f172a; border-radius: 22px;">
         <div style="width: 56px; height: 56px; background-color: rgba(245, 158, 11, 0.12); color: #fbbf24; border-radius: 9999px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 22px;">
-            <i class="fa-solid fa-qrcode"></i>
+            <i class="fa-solid fa-key"></i>
         </div>
-        <h3 class="font-game" style="color: #facc15; font-size: 18px; margin-bottom: 8px;">Ativação por QR Code</h3>
-        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 16px; line-height: 1.5;">
-            Aponte a câmera para o QR Code de liberação fornecido pela Liderança do Clube para ativar o aplicativo.
+        <h3 class="font-game" style="color: #facc15; font-size: 18px; margin-bottom: 8px;">Ativação do Aplicativo</h3>
+        <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.5;">
+            Digite a senha de licença liberada após o pagamento para ativar este aparelho.
         </p>
 
         <div id="activationFormArea">
-            <button onclick="startQrScanner()" class="btn btn-blue" style="width: 100%; padding: 12px; font-size: 13px;">
-                <i class="fa-solid fa-camera"></i> Abrir Câmera para Ler QR Code
+            <input type="password" id="licenseKeyInput" autocomplete="off" placeholder="Digite a senha de ativação" style="width: 100%; margin-bottom: 10px;" onkeydown="if(event.key==='Enter')activateWithFirebaseKey()">
+            <button type="button" id="btnActivateByKey" onclick="activateWithFirebaseKey()" class="btn btn-emerald" style="width: 100%; padding: 11px; font-size: 13px;">
+                <i class="fa-solid fa-key"></i> Ativar com Senha
             </button>
-        </div>
-
-        <div id="qr-reader-container" class="hidden" style="margin-top: 12px;">
-            <div id="reader" style="width: 100%; border-radius: 12px; overflow: hidden; background-color: #000000;"></div>
-            <button onclick="stopQrScanner()" class="btn btn-red" style="width: 100%; margin-top: 10px;">
-                Cancelar Leitura
-            </button>
+            <div id="activationErrorMsg" style="font-size: 11px; color: #f87171; font-weight: 700; margin-top: 10px; min-height: 16px;"></div>
         </div>
 
         <div style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #1e293b; font-size: 10px; color: #64748b;">
@@ -1560,7 +1554,7 @@
                 { id: 21, cat: "VIII. Acampamento", title: "1. Cordas e Nós", desc: "Cuidar de corda e fazer nós exigidos.", xp: 70, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-rope" },
                 { id: 22, cat: "VIII. Acampamento", title: "2. Especialidade Acampamento I", desc: "Completar a especialidade de Acampamento I.", xp: 70, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-tent" },
                 { id: 23, cat: "VIII. Acampamento", title: "3. Regras de Caminhada e Pista", desc: "Apresentar 10 regras de caminhada, o que fazer se perdido e seguir pista de 10 sinais.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-shoe-prints" },
-                { id: 24, cat: "IX. Estilo de Vida", title: "1. Artes Manuais", desc: "Completar uma especialidade na área de Artes e habilidades manuais.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-palette" },
+                { id: 24, cat: "IX. Estilo de Vida", title: "1. Artes Manuais", desc: "Completar especialidade não realizada em Artes e habilidades manuais.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-palette" },
                 { id: 30, cat: "X. Avançada", title: "6. Flores e Insetos", desc: "Conhecer e identificar 10 flores silvestres e 10 insetos de sua região.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-bug" },
                 { id: 31, cat: "X. Avançada", title: "7. Fogueira Natural", desc: "Começar uma fogueira usando materiais naturais e mantê-la acesa.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-fire" },
                 { id: 32, cat: "X. Avançada", title: "8. Uso Seguro de Lâminas", desc: "Usar faca, facão ou machadinha e conhecer 10 regras de segurança.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-shield-halved" },
@@ -1660,7 +1654,7 @@
                 { id: 6, cat: "I. Gerais", title: "6. Classe Bíblica", desc: "Participar ativamente da Classe Bíblica do seu Clube.", xp: 40, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-book-bible" },
                 { id: 7, cat: "II. Espiritual", title: "1. Levítico 11", desc: "Regras de alimentos comestíveis e não comestíveis.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-utensils" },
                 { id: 8, cat: "II. Espiritual", title: "2. Versos Bíblicos", desc: "Explicar Ec 12:13-14, Rm 6:23, Ap 1:3, Is 43:1-2, Sl 51:10, Sl 16.", xp: 60, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-feather" },
-                { id: 9, cat: "II. Espiritual", title: "3. Leitura Bíblica", desc: "Cumprir leitura bíblica designada (Reis, Crônicas, Esdras, Neemias, Ester, Jó, Salmos, Provérbios, Eclesiastes).", xp: 80, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-bible" },
+                { id: 9, cat: "II. Espiritual", title: "3. Leitura Bíblica", desc: "Cumprir a leitura bíblica designada (Reis, Crônicas, Esdras, Neemias, Ester, Jó, Salmos, Provérbios, Eclesiastes).", xp: 80, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-bible" },
                 { id: 10, cat: "II. Espiritual", title: "4. Histórias de Salvação", desc: "Estudar Nicodemos, Mulher Samaritana, Bom Samaritano, Filho Pródigo ou Zaqueu.", xp: 70, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-heart" },
                 { id: 24, cat: "X. Avançada", title: "1. Bandeira e Bandeirim", desc: "Usar de forma adequada a bandeira dos Desbravadores e bandeirim.", xp: 50, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-flag" },
                 { id: 25, cat: "X. Avançada", title: "2. Pioneiros e Missão", desc: "Ler história de J. N. Andrews e discutir Grande Comissão.", xp: 50, completed: false, note: "", attachments: [], signatureData: "", signatureName: "", icon: "fa-globe" },
@@ -1796,6 +1790,10 @@
         }
     };
 
+    const FIREBASE_URL = "https://gl-tecnologia-licencas-default-rtdb.firebaseio.com";
+    const APP_ESPERADO = "CLASSE";
+    const SENHA_ADMIN = "Glpjapp156#";
+
     let currentClassKey = "amigo";
     let currentTab = "fisico";
     let currentQuestId = null;
@@ -1835,11 +1833,17 @@
         { minXp: 2000, title: "Líder Investido 🌟" }
     ];
 
-    const MASTER_QR_SECRET = "DBV-LR-AUTORIZADO-2026";
-    let html5QrCode = null;
-
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
+    }
+
+    function obterDeviceIdWeb() {
+        let id = localStorage.getItem('gl_device_id_classe_v1');
+        if (!id) {
+            id = 'WEB-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+            localStorage.setItem('gl_device_id_classe_v1', id);
+        }
+        return id;
     }
 
     function normalizeAttachments(savedQ) {
@@ -1871,74 +1875,112 @@
             }
             return false;
         }
-        if (modal) modal.style.display = 'none';
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+        }
         return true;
     }
 
-    function startQrScanner() {
-        if (typeof Html5Qrcode === "undefined") {
-            alert("O leitor de QR Code externo não carregou porque o aparelho está sem internet no momento. Conecte-se apenas uma vez para validar o QR Code inicial.");
+    async function activateWithFirebaseKey() {
+        const input = document.getElementById('licenseKeyInput');
+        const errEl = document.getElementById('activationErrorMsg');
+        const btn = document.getElementById('btnActivateByKey');
+        const senha = (input ? input.value : "").trim();
+
+        if (!senha) {
+            if (errEl) {
+                errEl.style.color = "#f87171";
+                errEl.innerText = "Digite a senha de ativação.";
+            }
             return;
         }
 
-        document.getElementById('activationFormArea').classList.add('hidden');
-        document.getElementById('qr-reader-container').classList.remove('hidden');
-
-        if (html5QrCode) {
-            html5QrCode.clear().catch(e => {});
+        if (senha === SENHA_ADMIN) {
+            localStorage.setItem('dbv_app_activated', "true");
+            localStorage.setItem('dbv_active_license_token', senha);
+            checkAppActivation();
+            initApp();
+            return;
         }
 
-        html5QrCode = new Html5Qrcode("reader");
-        const qrConfig = { fps: 10, qrbox: { width: 220, height: 220 } };
+        if (btn) btn.disabled = true;
+        if (errEl) {
+            errEl.style.color = "#fbbf24";
+            errEl.innerText = "Validando senha no Firebase...";
+        }
 
-        html5QrCode.start(
-            { facingMode: "environment" },
-            qrConfig,
-            (decodedText) => {
-                const codigoLido = decodedText.trim();
+        const senhaUpper = senha.toUpperCase();
+        const deviceId = obterDeviceIdWeb();
+        const deviceKey = deviceId.replace(/[.#$/[\]]/g, "_");
+        const endpoint = `${FIREBASE_URL}/licencas/${encodeURIComponent(senhaUpper)}.json`;
 
-                html5QrCode.stop().then(() => {
-                    html5QrCode.clear();
+        try {
+            const resp = await fetch(endpoint);
+            const dados = await resp.json();
 
-                    if (codigoLido.startsWith("DBV-LR-AUTORIZADO-") || codigoLido === MASTER_QR_SECRET) {
-                        localStorage.setItem('dbv_app_activated', "true");
-                        localStorage.setItem('dbv_active_license_token', codigoLido);
+            if (!dados) {
+                if (errEl) {
+                    errEl.style.color = "#f87171";
+                    errEl.innerText = "Senha inválida ou pagamento ainda não liberado.";
+                }
+                if (btn) btn.disabled = false;
+                return;
+            }
 
-                        const modal = document.getElementById('activationModal');
-                        if (modal) {
-                            modal.classList.add('hidden');
-                            modal.style.display = 'none';
-                        }
+            if (dados.app_codigo && dados.app_codigo !== APP_ESPERADO) {
+                if (errEl) {
+                    errEl.style.color = "#f87171";
+                    errEl.innerText = `Esta senha pertence a: ${dados.aplicativo || dados.app_codigo}.`;
+                }
+                if (btn) btn.disabled = false;
+                return;
+            }
 
-                        alert(`🌟 Aplicativo ativado via QR Code!\nToken: ${codigoLido}`);
-                        initApp();
-                    } else {
-                        alert("QR Code inválido! Este código não pertence à Liderança autorizada.");
-                        document.getElementById('qr-reader-container').classList.add('hidden');
-                        document.getElementById('activationFormArea').classList.remove('hidden');
-                    }
-                }).catch(err => console.error("Erro ao parar leitor:", err));
-            },
-            () => {}
-        ).catch(() => {
-            alert("Não foi possível acessar a câmera. Verifique as permissões do aplicativo no Android.");
-            stopQrScanner();
-        });
-    }
+            const limite = Number(dados.limite_apps || 0);
+            const aparelhos = dados.aparelhos || {};
+            const usadosAtual = Number(dados.usados || 0);
 
-    function stopQrScanner() {
-        if (html5QrCode) {
-            html5QrCode.stop().then(() => {
-                html5QrCode.clear();
-                document.getElementById('qr-reader-container').classList.add('hidden');
-                document.getElementById('activationFormArea').classList.remove('hidden');
-            }).catch(() => {
-                document.getElementById('qr-reader-container').classList.add('hidden');
-                document.getElementById('activationFormArea').classList.remove('hidden');
-            });
-        } else {
-            document.getElementById('qr-reader-container').classList.add('hidden');
-            document.getElementById('activationFormArea').classList.remove('hidden');
+            if (!aparelhos[deviceKey] && usadosAtual >= limite) {
+                if (errEl) {
+                    errEl.style.color = "#f87171";
+                    errEl.innerText = `Limite atingido (${usadosAtual}/${limite} aparelhos). Senha bloqueada.`;
+                }
+                if (btn) btn.disabled = false;
+                return;
+            }
+
+            if (!aparelhos[deviceKey]) {
+                const novoUsados = usadosAtual + 1;
+                aparelhos[deviceKey] = {
+                    device_id: deviceId,
+                    app: APP_ESPERADO,
+                    ativado_em: new Date().toISOString()
+                };
+
+                await fetch(endpoint, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        usados: novoUsados,
+                        bloqueada: novoUsados >= limite,
+                        aparelhos
+                    })
+                });
+            }
+
+            localStorage.setItem('dbv_app_activated', "true");
+            localStorage.setItem('dbv_active_license_token', senhaUpper);
+            if (errEl) errEl.innerText = "";
+            if (btn) btn.disabled = false;
+            checkAppActivation();
+            initApp();
+        } catch (err) {
+            if (errEl) {
+                errEl.style.color = "#f87171";
+                errEl.innerText = "Erro de conexão ao validar senha: " + err.message;
+            }
+            if (btn) btn.disabled = false;
         }
     }
 
@@ -2036,7 +2078,7 @@
             exportedAt: new Date().toISOString(),
             activation: {
                 activated: localStorage.getItem('dbv_app_activated') || "true",
-                token: localStorage.getItem('dbv_active_license_token') || MASTER_QR_SECRET
+                token: localStorage.getItem('dbv_active_license_token') || "ATIVO"
             },
             profile: profile,
             playerXp: playerXp,
@@ -2843,7 +2885,7 @@
     function closeAdvisorModal() { document.getElementById('advisorModal').classList.add('hidden'); document.getElementById('advisorPasswordInput').value = ""; }
     function verifyAdvisorLogin() {
         const pass = document.getElementById('advisorPasswordInput').value;
-        if (pass === "lider123") {
+        if (pass === "lider123" || pass === SENHA_ADMIN) {
             isAdvisorMode = true;
             alert("Modo Conselheiro ativado!");
             closeAdvisorModal();
