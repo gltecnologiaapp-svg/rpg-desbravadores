@@ -1512,7 +1512,7 @@
         </div>
         <h3 class="font-game" style="color: #facc15; font-size: 18px; margin-bottom: 8px;">Ativação do Aplicativo</h3>
         <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.5;">
-            Digite a senha de licença liberada após o pagamento para ativar este aparelho.
+            Digite a senha de licença liberada após o pagamento para ativar este aparelho. Após ativado, continua funcionando offline.
         </p>
 
         <div id="activationFormArea">
@@ -1837,6 +1837,14 @@
         navigator.storage.persist().catch(() => {});
     }
 
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js").catch((err) => {
+                console.warn("Service Worker não registrado:", err);
+            });
+        });
+    }
+
     function obterDeviceIdWeb() {
         let id = localStorage.getItem('gl_device_id_classe_v1');
         if (!id) {
@@ -1913,10 +1921,10 @@
         const senhaUpper = senha.toUpperCase();
         const deviceId = obterDeviceIdWeb();
         const deviceKey = deviceId.replace(/[.#$/[\]]/g, "_");
-        const endpoint = `${FIREBASE_URL}/licencas/${encodeURIComponent(senhaUpper)}.json`;
+        const baseLicencaUrl = `${FIREBASE_URL}/licencas/${encodeURIComponent(senhaUpper)}`;
 
         try {
-            const resp = await fetch(endpoint);
+            const resp = await fetch(`${baseLicencaUrl}.json`);
             const dados = await resp.json();
 
             if (!dados) {
@@ -1928,7 +1936,7 @@
                 return;
             }
 
-            if (dados.app_codigo && dados.app_codigo !== APP_ESPERADO) {
+            if (dados.app_codigo && String(dados.app_codigo).toUpperCase() !== APP_ESPERADO) {
                 if (errEl) {
                     errEl.style.color = "#f87171";
                     errEl.innerText = `Esta senha pertence a: ${dados.aplicativo || dados.app_codigo}.`;
@@ -1937,7 +1945,7 @@
                 return;
             }
 
-            const limite = Number(dados.limite_apps || 0);
+            const limite = Math.max(1, Number(dados.limite_apps || 1));
             const aparelhos = dados.aparelhos || {};
             const usadosAtual = Number(dados.usados || 0);
 
@@ -1952,20 +1960,21 @@
 
             if (!aparelhos[deviceKey]) {
                 const novoUsados = usadosAtual + 1;
-                aparelhos[deviceKey] = {
+                const registroAparelho = {
                     device_id: deviceId,
                     app: APP_ESPERADO,
                     ativado_em: new Date().toISOString()
                 };
 
-                await fetch(endpoint, {
-                    method: "PATCH",
+                await fetch(`${baseLicencaUrl}/aparelhos/${deviceKey}.json`, {
+                    method: "PUT",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        usados: novoUsados,
-                        bloqueada: novoUsados >= limite,
-                        aparelhos
-                    })
+                    body: JSON.stringify(registroAparelho)
+                });
+                await fetch(`${baseLicencaUrl}/usados.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(novoUsados)
                 });
             }
 
