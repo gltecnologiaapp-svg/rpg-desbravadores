@@ -126,6 +126,27 @@
         .fa-user-tie::before { content: "👔"; }
         .fa-triangle-exclamation::before { content: "⚠️"; }
 
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrap input {
+            padding-right: 44px;
+        }
+        .btn-toggle-pass {
+            position: absolute;
+            right: 8px;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #fbbf24;
+            line-height: 1;
+        }
+
         input[type="file"] {
             color: #94a3b8;
             font-size: 11px;
@@ -1497,7 +1518,10 @@
         <button onclick="closeAdvisorModal()" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
         <h3 class="font-game" style="color: #facc15; font-size: 16px; margin-bottom: 6px;"><i class="fa-solid fa-user-shield"></i> Acesso do Conselheiro</h3>
         <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 12px;">Insira a senha para aprovar fases do mapa instantaneamente.</p>
-        <input type="password" id="advisorPasswordInput" placeholder="Senha do Conselheiro" style="width: 100%; margin-bottom: 12px;">
+        <div class="password-wrap" style="margin-bottom: 12px;">
+            <input type="password" id="advisorPasswordInput" placeholder="Senha do Conselheiro" style="width: 100%;">
+            <button type="button" class="btn-toggle-pass" title="Ver senha" onclick="toggleVisorSenha('advisorPasswordInput', this)">👁️</button>
+        </div>
         <div class="modal-actions">
             <button onclick="closeAdvisorModal()" class="btn btn-slate-solid">Cancelar</button>
             <button onclick="verifyAdvisorLogin()" class="btn btn-yellow">Entrar Líder</button>
@@ -1516,7 +1540,10 @@
         </p>
 
         <div id="activationFormArea">
-            <input type="password" id="licenseKeyInput" autocomplete="off" placeholder="Digite a senha de ativação" style="width: 100%; margin-bottom: 10px;" onkeydown="if(event.key==='Enter')activateWithFirebaseKey()">
+            <div class="password-wrap" style="margin-bottom: 10px;">
+                <input type="password" id="licenseKeyInput" autocomplete="off" placeholder="Digite a senha de ativação" style="width: 100%;" onkeydown="if(event.key==='Enter')activateWithFirebaseKey()">
+                <button type="button" class="btn-toggle-pass" title="Ver senha" onclick="toggleVisorSenha('licenseKeyInput', this)">👁️</button>
+            </div>
             <button type="button" id="btnActivateByKey" onclick="activateWithFirebaseKey()" class="btn btn-emerald" style="width: 100%; padding: 11px; font-size: 13px;">
                 <i class="fa-solid fa-key"></i> Ativar com Senha
             </button>
@@ -1843,6 +1870,20 @@
                 console.warn("Service Worker não registrado:", err);
             });
         });
+    }
+
+    function toggleVisorSenha(inputId, btn) {
+        const inp = document.getElementById(inputId);
+        if (!inp) return;
+        if (inp.type === "password") {
+            inp.type = "text";
+            btn.textContent = "🙈";
+            btn.title = "Ocultar senha";
+        } else {
+            inp.type = "password";
+            btn.textContent = "👁️";
+            btn.title = "Ver senha";
+        }
     }
 
     function obterDeviceIdWeb() {
