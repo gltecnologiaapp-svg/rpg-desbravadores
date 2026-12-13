@@ -1424,7 +1424,7 @@
         <div class="report-scroll">
             <div id="printableReport">
                 <div class="rep-header">
-                    <span class="rep-badge">Classe de Amigo</span>
+                    <span class="rep-badge repClassNameBadge">Classe de Amigo</span>
                     <h2 id="repMainTitle" class="font-game" style="font-size: 16px; margin-top: 6px;">CLUBE DE DESBRAVADORES - RELATÓRIO FÍSICO E PRÁTICO</h2>
                     <p style="color: #475569; font-size: 11px;">Portfólio Oficial do Desbravador</p>
                     <p style="font-size: 10px; color: #64748b; margin-top: 2px;">Projeto Líder Luiz Eduardo - Versão 2.2</p>
@@ -1936,6 +1936,24 @@
                 return;
             }
 
+            if (dados.bloqueada === true) {
+                if (errEl) {
+                    errEl.style.color = "#f87171";
+                    errEl.innerText = "Esta senha está bloqueada.";
+                }
+                if (btn) btn.disabled = false;
+                return;
+            }
+
+            if (dados.pago === false) {
+                if (errEl) {
+                    errEl.style.color = "#f87171";
+                    errEl.innerText = "Pagamento ainda não confirmado para esta senha.";
+                }
+                if (btn) btn.disabled = false;
+                return;
+            }
+
             if (dados.app_codigo && String(dados.app_codigo).toUpperCase() !== APP_ESPERADO) {
                 if (errEl) {
                     errEl.style.color = "#f87171";
@@ -2085,10 +2103,6 @@
         const backupPayload = {
             version: "2.2-offline",
             exportedAt: new Date().toISOString(),
-            activation: {
-                activated: localStorage.getItem('dbv_app_activated') || "true",
-                token: localStorage.getItem('dbv_active_license_token') || "ATIVO"
-            },
             profile: profile,
             playerXp: playerXp,
             reportSignatures: reportSignatures,
