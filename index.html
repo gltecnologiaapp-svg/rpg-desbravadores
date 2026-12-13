@@ -741,7 +741,7 @@
             border: 2px solid #d97706;
             border-radius: 16px;
             width: 100%;
-            max-width: 460px;
+            max-width: 480px;
             padding: 18px;
             position: relative;
             max-height: 90vh;
@@ -751,6 +751,42 @@
 
         @media (min-width: 768px) {
             .modal-box { padding: 22px; }
+        }
+
+        .profile-subtabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .profile-subtab-btn {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .profile-subtab-btn.active {
+            background-color: rgba(217, 119, 6, 0.22);
+            border-color: #f59e0b;
+            color: #fde047;
+        }
+
+        .guardian-canvas {
+            width: 100%;
+            height: 130px;
+            background-color: #ffffff;
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
         }
 
         .profile-top-bar {
@@ -1020,6 +1056,17 @@
             page-break-inside: avoid;
         }
 
+        .rep-guardian-box {
+            margin-top: 14px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            font-size: 11px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
         .rep-signatures-grid {
             margin-top: 20px;
             padding-top: 14px;
@@ -1163,6 +1210,7 @@
 
             .rep-quest-item,
             .rep-leader-sig-box,
+            .rep-guardian-box,
             .rep-signatures-grid,
             .sig-slot {
                 break-inside: avoid !important;
@@ -1227,7 +1275,7 @@
     <div class="card-box card-class-selector no-print">
         <div>
             <h2 class="font-game selector-title"><i class="fa-solid fa-graduation-cap"></i> Selecione a Classe</h2>
-            <p class="selector-sub">Escolha o cartão de classe:</p>
+            <p class="selector-sub">Escolha a trilha de acompanhamento da classe:</p>
         </div>
         <select id="classSelector" onchange="changeActiveClasse(this.value)" class="class-select">
             <option value="amigo">Classe de Amigo &amp; Avançada (10 anos)</option>
@@ -1251,8 +1299,8 @@
     <div class="card-box tools-card no-print">
         <span style="font-size: 12px; color: #cbd5e1;">Ferramentas:</span>
         <div class="tools-group">
-            <button onclick="openProfileModal()" class="btn btn-amber">
-                <i class="fa-solid fa-id-card"></i> Ficha &amp; Identidade
+            <button onclick="openProfileModal('dados')" class="btn btn-amber">
+                <i class="fa-solid fa-id-card"></i> Ficha &amp; Responsável
             </button>
             <button onclick="openReportModal()" class="btn btn-emerald">
                 <i class="fa-solid fa-file-lines"></i> Relatório Geral
@@ -1294,8 +1342,8 @@
 
         <div class="profile-top-bar">
             <div>
-                <h3 class="font-game" style="font-size: 17px; color: #fbbf24; margin-bottom: 3px;"><i class="fa-solid fa-address-card"></i> Ficha Cadastral do Desbravador</h3>
-                <p style="font-size: 12px; color: #cbd5e1;">Preencha seus dados oficiais.</p>
+                <h3 class="font-game" style="font-size: 17px; color: #fbbf24; margin-bottom: 3px;"><i class="fa-solid fa-address-card"></i> Ficha de Acompanhamento</h3>
+                <p style="font-size: 12px; color: #cbd5e1;">Cadastro interno do clube e autorização do responsável.</p>
             </div>
 
             <div class="profile-photo-tab" onclick="document.getElementById('inputProfilePhoto').click()" title="Bater foto para a ficha">
@@ -1308,63 +1356,127 @@
             <input type="file" id="inputProfilePhoto" accept="image/*" capture="environment" onchange="handleProfilePhotoCapture(event)" class="hidden">
         </div>
 
-        <div id="removeProfilePhotoRow" class="hidden" style="text-align: right; margin-top: -6px; margin-bottom: 8px;">
+        <div class="profile-subtabs">
+            <button type="button" id="subtabDadosBtn" onclick="switchProfileSubtab('dados')" class="profile-subtab-btn active">
+                1. Dados do Desbravador
+            </button>
+            <button type="button" id="subtabResponsavelBtn" onclick="switchProfileSubtab('responsavel')" class="profile-subtab-btn">
+                2. Assinatura Pai / Responsável
+            </button>
+        </div>
+
+        <div id="removeProfilePhotoRow" class="hidden" style="text-align: right; margin-top: -4px; margin-bottom: 8px;">
             <button type="button" onclick="removeProfilePhoto()" style="background: none; border: none; color: #f87171; font-size: 10px; text-decoration: underline; cursor: pointer;">Remover foto da ficha</button>
         </div>
 
         <form id="profileForm" onsubmit="saveProfile(event)">
-            <div class="form-group">
-                <label class="form-label">Nome Completo *</label>
-                <input type="text" id="inputName" required style="width: 100%;">
-            </div>
-            <div class="form-grid-2">
+            <div id="profileTabDados">
                 <div class="form-group">
-                    <label class="form-label">Data de Nascimento (DD/MM/AAAA) *</label>
-                    <input type="text" id="inputDob" placeholder="Ex: 15/10/2014" required oninput="calculateAgeFromText(this.value)" style="width: 100%;">
+                    <label class="form-label">Nome Completo *</label>
+                    <input type="text" id="inputName" required style="width: 100%;">
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Data de Nascimento (DD/MM/AAAA) *</label>
+                        <input type="text" id="inputDob" placeholder="Ex: 15/10/2014" required oninput="calculateAgeFromText(this.value)" style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Idade Calculada</label>
+                        <input type="text" id="inputAge" readonly style="width: 100%; background-color: #020617; color: #fbbf24; font-weight: 700;">
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Número de Celular</label>
+                        <input type="tel" id="inputPhone" placeholder="Ex: (92) 99999-9999" style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CPF (opcional — uso interno)</label>
+                        <input type="text" id="inputCpf" style="width: 100%;">
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Nome do Pai</label>
+                        <input type="text" id="inputFather" style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nome da Mãe</label>
+                        <input type="text" id="inputMother" style="width: 100%;">
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Idade Calculada</label>
-                    <input type="text" id="inputAge" readonly style="width: 100%; background-color: #020617; color: #fbbf24; font-weight: 700;">
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label class="form-label">Número de Celular</label>
-                    <input type="tel" id="inputPhone" placeholder="Ex: (92) 99999-9999" style="width: 100%;">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">CPF</label>
-                    <input type="text" id="inputCpf" style="width: 100%;">
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label class="form-label">Nome do Pai</label>
-                    <input type="text" id="inputFather" style="width: 100%;">
+                    <label class="form-label">Tipo Sanguíneo</label>
+                    <select id="inputBlood" style="width: 100%;">
+                        <option value="Não informado">Selecione...</option>
+                        <option value="A+">A+</option><option value="A-">A-</option>
+                        <option value="B+">B+</option><option value="B-">B-</option>
+                        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                        <option value="O+">O+</option><option value="O-">O-</option>
+                    </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Nome da Mãe</label>
-                    <input type="text" id="inputMother" style="width: 100%;">
+                    <label class="form-label">Alergias ou Cuidados Médicos</label>
+                    <input type="text" id="inputAllergies" style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Endereço Residencial</label>
+                    <input type="text" id="inputAddress" style="width: 100%;">
                 </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Tipo Sanguíneo</label>
-                <select id="inputBlood" style="width: 100%;">
-                    <option value="Não informado">Selecione...</option>
-                    <option value="A+">A+</option><option value="A-">A-</option>
-                    <option value="B+">B+</option><option value="B-">B-</option>
-                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
-                    <option value="O+">O+</option><option value="O-">O-</option>
-                </select>
+
+            <div id="profileTabResponsavel" class="hidden">
+                <div class="box-inset" style="margin-bottom: 10px;">
+                    <div class="form-group">
+                        <label class="form-label">Nome do Pai ou Responsável Legal</label>
+                        <input type="text" id="inputGuardianName" placeholder="Nome completo do responsável" style="width: 100%;">
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Vínculo</label>
+                            <select id="inputGuardianRelation" style="width: 100%;">
+                                <option value="Pai">Pai</option>
+                                <option value="Mãe">Mãe</option>
+                                <option value="Responsável Legal">Responsável Legal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefone do Responsável</label>
+                            <input type="tel" id="inputGuardianPhone" placeholder="(92) 99999-9999" style="width: 100%;">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 4px;">
+                        <label class="form-label">Data da Assinatura</label>
+                        <input type="text" id="inputGuardianDate" placeholder="DD/MM/AAAA" style="width: 100%;">
+                    </div>
+                </div>
+
+                <div class="box-inset" style="margin-bottom: 10px;">
+                    <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: #e2e8f0; cursor: pointer;">
+                        <input type="checkbox" id="inputGuardianConsent" style="margin-top: 2px;">
+                        <span>Declaro estar ciente do acompanhamento do desbravador nas atividades e registros internos do clube por meio deste aplicativo.</span>
+                    </label>
+                </div>
+
+                <div class="box-inset" style="margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label class="form-label" style="color: #fbbf24; margin: 0;"><i class="fa-solid fa-file-signature"></i> Assinar na Tela:</label>
+                        <button type="button" onclick="clearGuardianCanvas()" style="background: none; border: none; color: #f87171; font-size: 10px; text-decoration: underline; cursor: pointer;">Limpar traço</button>
+                    </div>
+                    <canvas id="guardianCanvas" width="420" height="130" class="guardian-canvas"></canvas>
+
+                    <div style="margin-top: 10px;">
+                        <label class="form-label">Ou anexar foto / imagem da assinatura:</label>
+                        <input type="file" id="inputGuardianSigFile" accept="image/*" onchange="handleGuardianSigFile(event)" style="width: 100%;">
+                    </div>
+
+                    <div id="guardianSigPreviewWrap" class="hidden" style="margin-top: 8px; text-align: center; background-color: #020617; padding: 8px; border-radius: 8px; border: 1px solid #334155;">
+                        <img id="imgGuardianSigPreview" src="" alt="Assinatura do Responsável" style="max-height: 54px; max-width: 100%; background-color: #ffffff; padding: 3px; border-radius: 4px; display: block; margin: 0 auto;">
+                        <button type="button" onclick="removeGuardianSignature()" style="background: none; border: none; color: #f87171; font-size: 10px; text-decoration: underline; cursor: pointer; margin-top: 6px;">Remover assinatura salva</button>
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">Alergias ou Cuidados Médicos</label>
-                <input type="text" id="inputAllergies" style="width: 100%;">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Endereço Residencial</label>
-                <input type="text" id="inputAddress" style="width: 100%;">
-            </div>
+
             <div class="modal-actions">
                 <button type="button" onclick="closeProfileModal()" class="btn btn-slate-solid">Fechar</button>
                 <button type="submit" class="btn btn-amber">Salvar Ficha</button>
@@ -1442,13 +1554,18 @@
             <button onclick="switchReportTab('espiritual')" id="repTabBtnEspiritual" class="btn btn-tab btn-slate"><i class="fa-solid fa-book-bible"></i> Espiritual</button>
         </div>
 
+        <div class="no-print" style="margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #cbd5e1;">
+            <input type="checkbox" id="chkHideSensitivePrint" onchange="refreshReportPrivacy()">
+            <label for="chkHideSensitivePrint" style="cursor: pointer;">Ocultar CPF e Alergias na visualização/impressão</label>
+        </div>
+
         <div class="report-scroll">
             <div id="printableReport">
                 <div class="rep-header">
                     <span class="rep-badge repClassNameBadge">Classe de Amigo</span>
                     <h2 id="repMainTitle" class="font-game" style="font-size: 16px; margin-top: 6px;">CLUBE DE DESBRAVADORES - RELATÓRIO FÍSICO E PRÁTICO</h2>
-                    <p style="color: #475569; font-size: 11px;">Portfólio Oficial do Desbravador</p>
-                    <p style="font-size: 10px; color: #64748b; margin-top: 2px;">Projeto Líder Luiz Eduardo - Versão 2.2</p>
+                    <p style="color: #475569; font-size: 11px;">Registro de Acompanhamento da Classe</p>
+                    <p style="font-size: 10px; color: #64748b; margin-top: 2px;">Projeto Líder Luiz Eduardo - Versão 2.2 • GL Tecnologia APP</p>
                 </div>
 
                 <div class="rep-info-top">
@@ -1471,6 +1588,12 @@
                 <div>
                     <h4 id="repSectionTitle" style="font-weight: 700; font-size: 13px; color: #92400e; margin-bottom: 6px;">Progresso Físico e Prático:</h4>
                     <div id="repQuestsContainer" class="rep-quests-box"></div>
+                </div>
+
+                <div id="repGuardianBox" class="rep-guardian-box">
+                    <strong>Assinatura do Pai ou Responsável:</strong>
+                    <span id="repGuardianSummary">Não registrado.</span>
+                    <div id="repGuardianSigImgWrap" style="margin-top: 6px;"></div>
                 </div>
 
                 <div class="rep-signatures-grid">
@@ -1502,6 +1625,10 @@
                             <input type="file" accept="image/*" onchange="handleReportSignature(event, 'instrutor')" class="file-rep-sig-input" style="width: 100%;">
                         </div>
                     </div>
+                </div>
+
+                <div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 9.5px; color: #64748b; text-align: center;">
+                    Documento de acompanhamento interno gerado por GL Tecnologia APP. Não substitui emissão ou certificação oficial.
                 </div>
             </div>
         </div>
@@ -1551,13 +1678,13 @@
         </div>
 
         <div style="margin-top: 18px; padding-top: 12px; border-top: 1px solid #1e293b; font-size: 10px; color: #64748b;">
-            Clube de Desbravadores • Área de Segurança
+            GL Tecnologia APP • Área de Segurança
         </div>
     </div>
 </div>
 
 <footer class="app-footer no-print">
-    Painel RPG dos Desbravadores • Projeto Líder Luiz Eduardo - Versão 2.2
+    Painel RPG dos Desbravadores • Projeto Líder Luiz Eduardo - Versão 2.2 • GL Tecnologia APP
 </footer>
 
 <script>
@@ -1829,6 +1956,8 @@
     let tempSignatureData = "";
     let tempSignatureName = "";
     let tempProfilePhoto = "";
+    let tempGuardianSignature = localStorage.getItem('dbv_guardian_sig') || "";
+    let guardianDrawing = false;
 
     let reportSignatures = {
         diretor: localStorage.getItem('dbv_sig_diretor') || "",
@@ -1848,7 +1977,13 @@
         blood: localStorage.getItem('dbv_blood') || "Não informado",
         allergies: localStorage.getItem('dbv_allergies') || "",
         address: localStorage.getItem('dbv_address') || "",
-        photo: localStorage.getItem('dbv_photo') || ""
+        photo: localStorage.getItem('dbv_photo') || "",
+        guardianName: localStorage.getItem('dbv_guardian_name') || "",
+        guardianRelation: localStorage.getItem('dbv_guardian_relation') || "Pai",
+        guardianPhone: localStorage.getItem('dbv_guardian_phone') || "",
+        guardianDate: localStorage.getItem('dbv_guardian_date') || "",
+        guardianConsent: localStorage.getItem('dbv_guardian_consent') === "true",
+        guardianSig: localStorage.getItem('dbv_guardian_sig') || ""
     };
 
     let playerXp = parseInt(localStorage.getItem('dbv_player_xp')) || 0;
@@ -2221,6 +2356,7 @@
 
                 if (parsed.profile) {
                     profile = { ...profile, ...parsed.profile };
+                    tempGuardianSignature = profile.guardianSig || "";
                     localStorage.setItem('dbv_name', profile.name || "");
                     localStorage.setItem('dbv_dob', profile.dob || "");
                     localStorage.setItem('dbv_age', profile.age || "10");
@@ -2232,6 +2368,12 @@
                     localStorage.setItem('dbv_allergies', profile.allergies || "");
                     localStorage.setItem('dbv_address', profile.address || "");
                     localStorage.setItem('dbv_photo', profile.photo || "");
+                    localStorage.setItem('dbv_guardian_name', profile.guardianName || "");
+                    localStorage.setItem('dbv_guardian_relation', profile.guardianRelation || "Pai");
+                    localStorage.setItem('dbv_guardian_phone', profile.guardianPhone || "");
+                    localStorage.setItem('dbv_guardian_date', profile.guardianDate || "");
+                    localStorage.setItem('dbv_guardian_consent', profile.guardianConsent ? "true" : "false");
+                    localStorage.setItem('dbv_guardian_sig', profile.guardianSig || "");
                 }
 
                 if (typeof parsed.playerXp === "number") {
@@ -2365,6 +2507,113 @@
         });
     }
 
+    function switchProfileSubtab(tab) {
+        const isDados = tab === 'dados';
+        document.getElementById('profileTabDados').classList.toggle('hidden', !isDados);
+        document.getElementById('profileTabResponsavel').classList.toggle('hidden', isDados);
+        document.getElementById('subtabDadosBtn').classList.toggle('active', isDados);
+        document.getElementById('subtabResponsavelBtn').classList.toggle('active', !isDados);
+        if (!isDados) {
+            setupGuardianCanvas();
+        }
+    }
+
+    function setupGuardianCanvas() {
+        const canvas = document.getElementById('guardianCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#0f172a";
+
+        const getCoords = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        };
+
+        canvas.onpointerdown = (e) => {
+            guardianDrawing = true;
+            const pt = getCoords(e);
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+        };
+
+        canvas.onpointermove = (e) => {
+            if (!guardianDrawing) return;
+            const pt = getCoords(e);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+        };
+
+        canvas.onpointerup = () => {
+            if (!guardianDrawing) return;
+            guardianDrawing = false;
+            tempGuardianSignature = canvas.toDataURL('image/png');
+            updateGuardianSigPreview();
+        };
+    }
+
+    function clearGuardianCanvas() {
+        const canvas = document.getElementById('guardianCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        if (!document.getElementById('inputGuardianSigFile').value) {
+            tempGuardianSignature = "";
+            updateGuardianSigPreview();
+        }
+    }
+
+    function handleGuardianSigFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const maxW = 420;
+                const scale = img.width > maxW ? maxW / img.width : 1;
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                tempGuardianSignature = canvas.toDataURL('image/png');
+                updateGuardianSigPreview();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeGuardianSignature() {
+        tempGuardianSignature = "";
+        const fileInput = document.getElementById('inputGuardianSigFile');
+        if (fileInput) fileInput.value = "";
+        clearGuardianCanvas();
+        updateGuardianSigPreview();
+    }
+
+    function updateGuardianSigPreview() {
+        const wrap = document.getElementById('guardianSigPreviewWrap');
+        const img = document.getElementById('imgGuardianSigPreview');
+        if (tempGuardianSignature) {
+            img.src = tempGuardianSignature;
+            wrap.classList.remove('hidden');
+        } else {
+            img.src = "";
+            wrap.classList.add('hidden');
+        }
+    }
+
     function updateProfilePhotoUI() {
         const img = document.getElementById('imgProfilePhotoPreview');
         const placeholder = document.getElementById('profilePhotoPlaceholder');
@@ -2415,7 +2664,7 @@
         updateProfilePhotoUI();
     }
 
-    function openProfileModal() {
+    function openProfileModal(initialSubtab = 'dados') {
         if (!checkAppActivation()) return;
         document.getElementById('inputName').value = profile.name;
         document.getElementById('inputDob').value = profile.dob;
@@ -2429,6 +2678,16 @@
         document.getElementById('inputAddress').value = profile.address;
         tempProfilePhoto = profile.photo || "";
         updateProfilePhotoUI();
+
+        document.getElementById('inputGuardianName').value = profile.guardianName || "";
+        document.getElementById('inputGuardianRelation').value = profile.guardianRelation || "Pai";
+        document.getElementById('inputGuardianPhone').value = profile.guardianPhone || "";
+        document.getElementById('inputGuardianDate').value = profile.guardianDate || new Date().toLocaleDateString('pt-BR');
+        document.getElementById('inputGuardianConsent').checked = !!profile.guardianConsent;
+        tempGuardianSignature = profile.guardianSig || "";
+        updateGuardianSigPreview();
+
+        switchProfileSubtab(initialSubtab);
         document.getElementById('profileModal').classList.remove('hidden');
     }
 
@@ -2460,6 +2719,13 @@
         profile.address = document.getElementById('inputAddress').value.trim();
         profile.photo = tempProfilePhoto || "";
 
+        profile.guardianName = document.getElementById('inputGuardianName').value.trim();
+        profile.guardianRelation = document.getElementById('inputGuardianRelation').value;
+        profile.guardianPhone = document.getElementById('inputGuardianPhone').value.trim();
+        profile.guardianDate = document.getElementById('inputGuardianDate').value.trim();
+        profile.guardianConsent = document.getElementById('inputGuardianConsent').checked;
+        profile.guardianSig = tempGuardianSignature || "";
+
         try {
             localStorage.setItem('dbv_name', profile.name);
             localStorage.setItem('dbv_dob', profile.dob);
@@ -2472,8 +2738,14 @@
             localStorage.setItem('dbv_allergies', profile.allergies);
             localStorage.setItem('dbv_address', profile.address);
             localStorage.setItem('dbv_photo', profile.photo);
+            localStorage.setItem('dbv_guardian_name', profile.guardianName);
+            localStorage.setItem('dbv_guardian_relation', profile.guardianRelation);
+            localStorage.setItem('dbv_guardian_phone', profile.guardianPhone);
+            localStorage.setItem('dbv_guardian_date', profile.guardianDate);
+            localStorage.setItem('dbv_guardian_consent', profile.guardianConsent ? "true" : "false");
+            localStorage.setItem('dbv_guardian_sig', profile.guardianSig);
         } catch (err) {
-            alert("Atenção: O espaço local ficou cheio para salvar a foto. Salve um backup ou remova fotos antigas.");
+            alert("Atenção: O espaço local ficou cheio para salvar a imagem. Salve um backup ou remova fotos antigas.");
             console.error(err);
         }
 
@@ -2910,6 +3182,35 @@
         });
     }
 
+    function refreshReportPrivacy() {
+        const hideSens = document.getElementById('chkHideSensitivePrint').checked;
+        document.getElementById('repCpf').innerText = hideSens ? "Oculto" : (profile.cpf || "-");
+        document.getElementById('repAllergies').innerText = hideSens ? "Oculto" : (profile.allergies || "Nenhuma");
+    }
+
+    function renderGuardianInReport() {
+        const summaryEl = document.getElementById('repGuardianSummary');
+        const imgWrap = document.getElementById('repGuardianSigImgWrap');
+        const hasInfo = profile.guardianName || profile.guardianSig || profile.guardianConsent;
+
+        if (!hasInfo) {
+            summaryEl.innerText = "Não registrado.";
+            imgWrap.innerHTML = "";
+            return;
+        }
+
+        const partes = [];
+        if (profile.guardianName) partes.push(`${profile.guardianName} (${profile.guardianRelation || "Responsável"})`);
+        if (profile.guardianPhone) partes.push(`Tel: ${profile.guardianPhone}`);
+        if (profile.guardianDate) partes.push(`Data: ${profile.guardianDate}`);
+        partes.push(`Ciência: ${profile.guardianConsent ? "Sim" : "Não"}`);
+
+        summaryEl.innerText = partes.join(" • ");
+        imgWrap.innerHTML = profile.guardianSig
+            ? `<img src="${profile.guardianSig}" alt="Assinatura do Responsável" style="max-height: 44px; max-width: 100%; border: 1px solid #cbd5e1; background: #fff; padding: 2px; border-radius: 4px;">`
+            : "";
+    }
+
     function openReportModal() {
         if (!checkAppActivation()) return;
         document.getElementById('repName').innerText = profile.name || "Não informado";
@@ -2917,9 +3218,9 @@
         document.getElementById('repPhone').innerText = profile.phone || "-";
         document.getElementById('repFather').innerText = profile.father || "-";
         document.getElementById('repMother').innerText = profile.mother || "-";
-        document.getElementById('repCpf').innerText = profile.cpf || "-";
         document.getElementById('repBlood').innerText = profile.blood || "-";
-        document.getElementById('repAllergies').innerText = profile.allergies || "Nenhuma";
+        refreshReportPrivacy();
+        renderGuardianInReport();
 
         const imgRep = document.getElementById('imgRepPhoto');
         const repPlaceholder = document.getElementById('repPhotoPlaceholder');
